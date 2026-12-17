@@ -1,18 +1,56 @@
-# Minimo
+# Minimo · ИИ-помощники в Telegram
 
-Minimo is an early-stage Telegram Mini App for running AI tasks inside a conversation.
+В Minimo можно приложить документы к задаче, задать вопросы по содержимому и получить результат в PDF, DOCX или CSV. С ботом можно общаться в чате, а в Mini App удобно выбирать помощника, управлять файлами и следить за выполнением поручений.
 
-## Progress
+**Закрытый пилот · Декабрь 2026**  
+Самостоятельно разрабатываю клиент, сервер, интеграцию с Telegram и инструменты для языковой модели. Здесь собраны примеры и результаты проверок. Исходный код сервиса закрыт.
 
-| Milestone | Evidence |
+[Пример отчёта в PDF](examples/inspection.pdf) · [Как проверяю ответы](docs/evaluation.md) · [Другие проекты](https://github.com/xn0n/python-toolbox/blob/main/PORTFOLIO.md)
+
+## От вложений к отчёту
+
+> Сверь накладную с актом осмотра. Укажи, какие изделия повреждены, на какие пункты акта ты опираешься и что ещё нужно уточнить у эксперта.
+
+В примере привезли 12 светильников. В акте отмечены трещины на корпусах изделий 04 и 09. Количество совпало с накладной. Причину повреждений по этим материалам установить нельзя, а работоспособность никто не проверял.
+
+[Открыть черновик отчёта](examples/inspection.pdf) · Данные вымышлены. Файл собран модулем экспорта Minimo из заранее подготовленного текста. Этот пример показывает формат документа. Выводы проверяет специалист.
+
+## Как выглядит Mini App
+
+<p>
+  <img src="assets/home.png" width="30%" alt="Главный экран помощника с задачами, файлами и памятью">
+  <img src="assets/thinking.png" width="30%" alt="Выполнение поручения в тёмной теме">
+  <img src="assets/completed.png" width="30%" alt="Готовый ответ с действиями в светлой теме">
+</p>
+
+Снимки браузерной проверки в деморежиме, ширина окна 390 пикселей. Это интерфейс внутри Telegram. Отдельных приложений для iOS и Android в этом проекте нет.
+
+## Как устроен сервис
+
+- **Документы.** Minimo извлекает текст из PDF с текстовым слоем, DOCX, TXT, Markdown и CSV. Вложение из чата остаётся в этом диалоге. Файлы библиотеки доступны выбранному помощнику.
+- **Инструменты модели.** Модель может запросить поиск по файлам или создание документа. Сервер проверяет параметры, права доступа и лимиты задачи перед выполнением.
+- **Помощники.** У каждого своя история, память и файлы. Поручение можно запустить сразу или поставить на расписание.
+- **Ход работы.** Пользователь видит этапы выполнения, может остановить задачу и читать ответ по мере генерации. При обрыве потока незавершённый текст не сохраняется как готовый ответ.
+
+**Стек** · TypeScript, React, Node.js, Fastify, grammY, PostgreSQL, Redis, BullMQ, S3, Docker. Для проверок использую Vitest и Playwright.
+
+## Что проверено
+
+| Когда | Результат |
 | --- | --- |
-| Test alpha | The test environment recorded 23 completed AI tasks across two accounts on 24 November 2026. |
-| LLM tool calls | The assistant can request file search and document generation. The application validates the tool request and checks its permission scope. |
-| Evaluation design | A suite of 40 prepared cases defines expected outcomes and criteria for human review. A full-suite run is pending. [Synthetic example and grading rubric](docs/evaluation.md) |
+| 17 декабря 2026 | Локально прошли 292 автотеста в 30 файлах. Среди сценариев есть изоляция вложений, чтение и создание PDF и DOCX с кириллицей, обработка обрывов ответа. |
+| 14 декабря 2026 | В Telegram Desktop на одном аккаунте завершились 10 тестовых запросов с вызовом модели. Проверялись чат, Mini App, продолжение диалога и чтение публичной страницы. |
+| 24 ноября 2026 | В тестовой среде зафиксированы 23 выполненные ИИ-задачи на двух аккаунтах. |
 
-## How a task runs
+Для оценки качества ответов подготовлено [40 контрольных заданий](docs/evaluation.md). Итогов полного прогона пока нет. Эти проверки не дают оценки точности экспертных заключений или скорости на физических устройствах iOS и Android.
 
-1. The user submits a request in the Telegram Mini App.
-2. The model can request file search or document generation through a structured tool call.
-3. The application validates and dispatches an allowed request, then returns the result to the model.
-4. The model uses the result to respond to the user.
+## Смежные проекты
+
+В [поиске по нормативным документам](https://github.com/xn0n/avtodor-rag-road-gost-showcase) показано, как связать вывод с фрагментом источника. В [движке проверки документации](https://github.com/xn0n/avtodor-validation-engine-showcase) отдельно рассматриваются найденные факты, формальные правила и оценка модели.
+
+<details>
+<summary>English summary</summary>
+
+Minimo is a Telegram bot and Mini App in a closed pilot. I built the client, backend and model integrations. Users can attach files, ask follow-up questions, schedule tasks and export documents. The server validates tool calls and limits access to the files available to each task. The screenshots use demo data. The [sample PDF](examples/inspection.pdf) demonstrates export with predefined text. [Evaluation example and rubric](docs/evaluation.md).
+
+</details>
